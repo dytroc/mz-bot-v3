@@ -36,6 +36,8 @@ object Recommendation : Feature("recommendation") {
     private val recommendationEmoji = 1508323247970717838_UL
     private val lastRecommendation = HashMap<Snowflake, Long>()
 
+    private const val NEEDED_RECOMMENDATIONS = 3
+
     override fun onAdd(kord: Kord) {
         on<ReactionAddEvent>({
             val emoji = emoji
@@ -53,7 +55,7 @@ object Recommendation : Feature("recommendation") {
             if (authorMember?.isBot == true) return@on
 
             val current = message.getReactors(emoji).count()
-            if (current < 4) return@on
+            if (current < NEEDED_RECOMMENDATIONS) return@on
 
             if (!recommendationCache.add(message.id)) return@on
             val authorId = messageAuthorId ?: return@on
