@@ -1,6 +1,7 @@
 package io.github.dytroc
 
 import io.github.dytroc.data.DatabaseHandler
+import io.github.dytroc.features.ChatToPoints
 import io.github.dytroc.features.KommandSystem
 import io.github.dytroc.features.Recommendation
 import io.github.dytroc.libs.KordWrapper
@@ -21,6 +22,7 @@ suspend fun main() {
 
     val bot = KordWrapper(TOKEN).apply {
         addFeatures(
+            ChatToPoints,
             KommandSystem,
             Recommendation
         )
