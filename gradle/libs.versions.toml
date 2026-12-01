@@ -1,0 +1,28 @@
+[versions]
+kotlin = "2.4.10"
+serialization = "2.4.10"
+
+kord = "0.19.0-SNAPSHOT"
+logger = "2.0.19"
+
+exposed = "1.6.1"
+serialization-json = "1.13.0"
+postgresql = "1.1.1.RELEASE"
+
+[plugins]
+kotlin = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization" }
+
+[libraries]
+kord = { group = "dev.kord", name = "kord-core", version.ref = "kord" }
+reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+logger = { group = "org.slf4j", name = "slf4j-simple", version.ref = "logger" }
+
+exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
+exposed-r2dbc = { module = "org.jetbrains.exposed:exposed-r2dbc", version.ref = "exposed" }
+exposed-datetime = { module = "org.jetbrains.exposed:exposed-kotlin-datetime", version.ref = "exposed" }
+exposed-json = { module = "org.jetbrains.exposed:exposed-json", version.ref = "exposed" }
+
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization-json" }
+
+postgresql = { module = "org.postgresql:r2dbc-postgresql", version.ref = "postgresql" }

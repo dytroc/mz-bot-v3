@@ -1,0 +1,37 @@
+package io.github.dytroc.features
+
+import dev.kord.core.entity.interaction.ChatInputCommandInteraction
+import dev.kord.core.entity.interaction.GroupCommand
+import dev.kord.core.entity.interaction.RootCommand
+import dev.kord.core.entity.interaction.SubCommand
+import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
+import io.github.dytroc.libs.feature.Feature
+import io.github.dytroc.libs.kommand.KommandRegistry
+
+object KommandSystem : Feature("kommand") {
+    override fun onAdd() {
+        KommandRegistry.initialize()
+        on<GuildChatInputCommandInteractionCreateEvent> {
+            val mapper = KommandRegistry.mappers[interaction.invokedCommandName] ?: return@on
+            mapper[interaction.names]?.invoke(interaction)
+        }
+    }
+
+    private val ChatInputCommandInteraction.names: Pair<String, String>
+        get() {
+            val command = command
+
+            val groupName = when (command) {
+                is RootCommand, is SubCommand -> ""
+                is GroupCommand -> command.groupName
+            }
+
+            val subcommandName = when (command) {
+                is RootCommand -> ""
+                is GroupCommand -> command.name
+                is SubCommand -> command.name
+            }
+
+            return Pair(groupName, subcommandName)
+        }
+}
