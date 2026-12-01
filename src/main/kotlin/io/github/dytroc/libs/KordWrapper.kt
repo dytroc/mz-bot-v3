@@ -8,13 +8,10 @@ import dev.kord.gateway.builder.LoginBuilder
 import io.github.dytroc.libs.feature.EventHandler
 import kotlin.reflect.KClass
 
-class KordWrapper(val token: String) {
+class KordWrapper(val kord: Kord) {
     internal val eventHandlers = HashMap<KClass<out Event>, HashSet<EventHandler<*>>>()
     internal val intentBuilder = Intents.Builder()
     suspend fun login(builder: LoginBuilder.() -> Unit) {
-        val kord = Kord(token) {
-        }
-
         kord.on<Event> {
             val handlers = eventHandlers[this::class] ?: return@on
             handlers.forEach {

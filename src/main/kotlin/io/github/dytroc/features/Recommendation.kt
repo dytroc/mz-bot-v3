@@ -36,7 +36,7 @@ object Recommendation : Feature("recommendation") {
     private val recommendationEmoji = 1508323247970717838_UL
     private val lastRecommendation = HashMap<Snowflake, Long>()
 
-    override fun onAdd() {
+    override fun onAdd(kord: Kord) {
         on<ReactionAddEvent>({
             val emoji = emoji
             emoji is ReactionEmoji.Custom && emoji.id.match(recommendationEmoji)

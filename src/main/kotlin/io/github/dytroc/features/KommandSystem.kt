@@ -1,5 +1,6 @@
 package io.github.dytroc.features
 
+import dev.kord.core.Kord
 import dev.kord.core.entity.interaction.ChatInputCommandInteraction
 import dev.kord.core.entity.interaction.GroupCommand
 import dev.kord.core.entity.interaction.RootCommand
@@ -9,7 +10,7 @@ import io.github.dytroc.libs.feature.Feature
 import io.github.dytroc.libs.kommand.KommandRegistry
 
 object KommandSystem : Feature("kommand") {
-    override fun onAdd() {
+    override fun onAdd(kord: Kord) {
         KommandRegistry.initialize()
         on<GuildChatInputCommandInteractionCreateEvent> {
             val mapper = KommandRegistry.mappers[interaction.invokedCommandName] ?: return@on

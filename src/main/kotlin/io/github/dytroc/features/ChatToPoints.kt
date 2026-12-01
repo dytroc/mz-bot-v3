@@ -1,6 +1,7 @@
 package io.github.dytroc.features
 
 import dev.kord.common.entity.Snowflake
+import dev.kord.core.Kord
 import dev.kord.core.event.message.MessageCreateEvent
 import io.github.dytroc.config.Chances
 import io.github.dytroc.config.PointAmounts
@@ -17,7 +18,7 @@ object ChatToPoints : Feature("chattoearn") {
     private val ttsChannel = 1508303042292748424UL.snow
     private val timestamps = HashMap<Snowflake, Long>()
 
-    override fun onAdd() {
+    override fun onAdd(kord: Kord) {
         on<MessageCreateEvent>(
             {
                 message.author?.isBot == false &&

@@ -1,5 +1,6 @@
 package io.github.dytroc.data
 
+import io.github.dytroc.data.tables.DailyChecks
 import io.github.dytroc.data.tables.PointTransactions
 import io.github.dytroc.data.tables.Users
 import io.github.dytroc.utils.SystemHelper.env
@@ -24,6 +25,6 @@ object DatabaseHandler {
     }
 
     suspend fun initTable() = runDb {
-        SchemaUtils.create(Users, PointTransactions)
+        SchemaUtils.create(DailyChecks, Users, PointTransactions)
     }
 }

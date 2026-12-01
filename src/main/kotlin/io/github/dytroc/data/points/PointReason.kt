@@ -29,4 +29,10 @@ sealed interface PointReason {
         override val id = "cte"
     }
 
+    @Serializable
+    @SerialName("dly")
+    data class DailyCheck(val year: Int, val month: Int, val day: Int) : PointReason {
+        override val display = "출석체크"
+        override val id = "dly"
+    }
 }
