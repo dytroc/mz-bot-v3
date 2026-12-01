@@ -58,7 +58,8 @@ object PointBank {
         .orderBy(Users.points, SortOrder.DESC)
         .alias("rank")
 
-    val rankTable = Users.select(Users.id, Users.points, rankExpression)
+    val rankTable
+        get() = Users.select(Users.id, Users.points, rankExpression)
 
     suspend fun getMyRank(userId: Snowflake): Pair<Int, Long> {
         val row = rankTable
