@@ -67,7 +67,7 @@ object Recommendation : Feature("recommendation") {
             lastRecommendation[authorId] = System.currentTimeMillis() + Timings.RECOMMENDATION_COOLDOWN
             runDb {
                 PointBank.addPoints(
-                    user.id, PointAmounts.RECOMMENDATION,
+                    authorId, PointAmounts.RECOMMENDATION,
                     PointReason.Recommendation(message.id.value)
                 )
             }
