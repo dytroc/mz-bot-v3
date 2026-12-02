@@ -14,7 +14,6 @@ import io.github.dytroc.data.AltManager.asMember
 import io.github.dytroc.data.DatabaseHandler.runDb
 import io.github.dytroc.data.points.PointBank
 import io.github.dytroc.data.points.PointBank.getRecentTransactions
-import io.github.dytroc.data.points.PointBank.rankTable
 import io.github.dytroc.data.tables.Users
 import io.github.dytroc.utils.Census.getTopRole
 import io.github.dytroc.utils.Mailbox.defaults
@@ -108,14 +107,15 @@ suspend fun ChatInputCommandInteraction.showLeaderboard() {
 
             runDb {
                 var flag = false
+                val (rankExpression, rankTable) = PointBank.createRank()
 
                 rankTable
-                    .orderBy(PointBank.rankExpression, SortOrder.ASC)
+                    .orderBy(rankExpression, SortOrder.ASC)
                     .limit(10)
                     .collect { current ->
                         val userId = current[Users.id]
                         if (userId == user.id.value) flag = true
-                        val index = current[PointBank.rankExpression]
+                        val index = current[rankExpression]
 
                         textDisplay(
                             "**${

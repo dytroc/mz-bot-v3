@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.singleOrNull
 import org.jetbrains.exposed.v1.core.*
+import org.jetbrains.exposed.v1.r2dbc.Query
 import org.jetbrains.exposed.v1.r2dbc.insert
 import org.jetbrains.exposed.v1.r2dbc.select
 import org.jetbrains.exposed.v1.r2dbc.selectAll
@@ -57,21 +58,25 @@ object PointBank {
         }
     }
 
-    val rankExpression = rank()
-        .over()
-        .orderBy(Users.points, SortOrder.DESC)
-        .alias("rank")
+    fun createRank(): Pair<ExpressionWithColumnTypeAlias<Long>, Query> {
+        val rankExpression = rank()
+            .over()
+            .orderBy(Users.points, SortOrder.DESC)
+            .alias("rank")
 
-    val rankTable
-        get() = Users.select(Users.id, Users.points, rankExpression)
+        val rankTable = Users.select(Users.id, Users.points, rankExpression)
+        return rankExpression to rankTable
+    }
 
     suspend fun getMyRank(userId: Snowflake): Pair<Int, Long> {
-        val row = rankTable
-            .where { Users.id eq AltManager.resolve(userId).value }
+        val (rankExpression, rankTable) = createRank()
+        val table = rankTable.alias("rank_table")
+        val row = table.select(table[Users.points], table[rankExpression])
+            .where { table[Users.id] eq AltManager.resolve(userId).value }
             .singleOrNull()
 
         return if (row == null) 1 to 0L
-        else row[rankExpression].toInt() to row[Users.points]
+        else row[table[rankExpression]].toInt() to row[table[Users.points]]
     }
 
     fun getRecentTransactions(userId: Snowflake, duration: Duration): Flow<TransactionLogs> {
