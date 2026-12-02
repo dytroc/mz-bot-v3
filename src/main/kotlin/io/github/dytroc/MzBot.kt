@@ -3,6 +3,7 @@ package io.github.dytroc
 import dev.kord.common.entity.PresenceStatus
 import dev.kord.core.Kord
 import io.github.dytroc.data.DatabaseHandler
+import io.github.dytroc.features.Casino
 import io.github.dytroc.features.ChatToPoints
 import io.github.dytroc.features.KommandSystem
 import io.github.dytroc.features.Recommendation
@@ -27,6 +28,7 @@ suspend fun main() {
 
     val bot = KordWrapper(Kord(TOKEN)).apply {
         addFeatures(
+            Casino,
             ChatToPoints,
             KommandSystem,
             RepeatedLoops,

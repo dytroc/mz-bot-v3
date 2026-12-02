@@ -3,6 +3,8 @@ package io.github.dytroc.data.points
 import dev.kord.common.entity.Snowflake
 import dev.kord.core.behavior.UserBehavior
 import io.github.dytroc.data.AltManager
+import io.github.dytroc.data.DatabaseHandler.runDb
+import io.github.dytroc.data.points.VirtualMoneyManager.virtual
 import io.github.dytroc.data.tables.PointTransactions
 import io.github.dytroc.data.tables.Users
 import kotlinx.coroutines.flow.Flow
@@ -32,9 +34,11 @@ object PointBank {
     }
 
     suspend fun UserBehavior.hasPoints(amount: Long = 1) = has(id, amount)
-//    suspend fun UserBehavior.hasVirtual(amount: Long = 1) = hasVirtual(id, amount)
+    suspend fun UserBehavior.hasVirtual(amount: Long = 1) = hasVirtual(id, amount)
     suspend fun has(userId: Snowflake, amount: Long = 1) = get(userId) >= amount
-//    suspend fun hasVirtual(userId: Snowflake, amount: Long = 1) = (get(AltManager.resolve(userId)) + userId.virtual) >= amount
+    suspend fun hasVirtual(userId: Snowflake, amount: Long = 1) = runDb {
+        (get(AltManager.resolve(userId)) + userId.virtual) >= amount
+    }
 
     suspend fun addPoints(userId: Snowflake, amount: Long, reason: PointReason) {
         Users.upsert(Users.id, onUpdate = {

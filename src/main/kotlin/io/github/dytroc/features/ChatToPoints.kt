@@ -12,11 +12,12 @@ import io.github.dytroc.data.points.PointBank.addPoints
 import io.github.dytroc.data.points.PointReason
 import io.github.dytroc.libs.feature.Feature
 import io.github.dytroc.utils.Snowstorm.snow
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random.Default.nextDouble
 
 object ChatToPoints : Feature("chattoearn") {
     private val ttsChannel = 1508303042292748424UL.snow
-    private val timestamps = HashMap<Snowflake, Long>()
+    private val timestamps = ConcurrentHashMap<Snowflake, Long>()
 
     override fun onAdd(kord: Kord) {
         on<MessageCreateEvent>(

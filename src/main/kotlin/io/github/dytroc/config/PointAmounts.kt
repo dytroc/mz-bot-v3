@@ -13,4 +13,7 @@ object PointAmounts {
         2 -> 1_500L
         else -> 1_000L
     }
+
+    const val BLACKJACK_VICTORY = 90
+    const val BLACKJACK_BLACKJACK = 140
 }

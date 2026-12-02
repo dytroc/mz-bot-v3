@@ -35,4 +35,11 @@ sealed interface PointReason {
         override val display = "출석체크"
         override val id = "dly"
     }
+
+    @Serializable
+    @SerialName("bjk")
+    data class Blackjack(val message: String) : PointReason {
+        override val display = "블랙잭"
+        override val id = "bjk"
+    }
 }
