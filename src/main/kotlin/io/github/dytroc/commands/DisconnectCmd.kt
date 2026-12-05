@@ -3,6 +3,7 @@ package io.github.dytroc.commands
 import dev.kord.common.entity.SeparatorSpacingSize
 import dev.kord.core.entity.interaction.UserCommandInteraction
 import dev.kord.rest.builder.message.container
+import io.github.dytroc.config.PointAmounts
 import io.github.dytroc.config.SpecialSnowflakes
 import io.github.dytroc.data.AltManager
 import io.github.dytroc.data.DatabaseHandler.runDb
@@ -14,14 +15,15 @@ import io.github.dytroc.utils.Mailbox.addComp
 import io.github.dytroc.utils.display.InteractionResponse.failure
 import io.github.dytroc.utils.display.InteractionResponse.success
 import io.github.dytroc.utils.display.MzColors
+import io.github.dytroc.utils.display.NumberParser.comma
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 object DisconnectCmd : UserContextKommand {
-    override val name = "통화방 강퇴 (-1,000 포인트)"
+    override val name = "통화방 강퇴 (-${PointAmounts.USER_DISCONNECT.comma} 포인트)"
     override suspend fun executes(interaction: UserCommandInteraction) {
-        if (!interaction.user.hasVirtual(2000)) return interaction.failure(
+        if (!interaction.user.hasVirtual(PointAmounts.USER_DISCONNECT)) return interaction.failure(
             "포인트가 부족합니다."
         )
 
@@ -34,7 +36,7 @@ object DisconnectCmd : UserContextKommand {
 
         val effectiveId = AltManager.resolve(interaction.user.id)
         runDb {
-            addPoints(effectiveId, -2000, PointReason.TargetedConsumption("연결 끊기", target.id.value))
+            addPoints(effectiveId, -PointAmounts.USER_DISCONNECT, PointReason.TargetedConsumption("연결 끊기", target.id.value))
         }
 
 

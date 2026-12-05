@@ -16,4 +16,7 @@ object PointAmounts {
 
     const val BLACKJACK_VICTORY = 90
     const val BLACKJACK_BLACKJACK = 140
+
+
+    const val USER_DISCONNECT = 1000L
 }
