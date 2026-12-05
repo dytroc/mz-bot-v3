@@ -29,4 +29,15 @@ object InteractionResponse {
             }
         }
     }
+
+    suspend fun ActionInteraction.success(message: String, title: String = "명령어 성공") {
+        respondEphemeral {
+            defaults()
+            container {
+                accentColor = MzColors.SUCCESS
+                textDisplay("## $title")
+                textDisplay(message)
+            }
+        }
+    }
 }

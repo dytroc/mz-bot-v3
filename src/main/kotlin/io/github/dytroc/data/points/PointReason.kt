@@ -42,4 +42,11 @@ sealed interface PointReason {
         override val display = "블랙잭"
         override val id = "bjk"
     }
+
+    @Serializable
+    @SerialName("tco")
+    data class TargetedConsumption(val type: String, val targetId: ULong) : PointReason {
+        override val display = "목표형 소비"
+        override val id = "tco"
+    }
 }

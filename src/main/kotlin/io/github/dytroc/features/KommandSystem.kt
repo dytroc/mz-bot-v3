@@ -6,6 +6,7 @@ import dev.kord.core.entity.interaction.GroupCommand
 import dev.kord.core.entity.interaction.RootCommand
 import dev.kord.core.entity.interaction.SubCommand
 import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
+import dev.kord.core.event.interaction.GuildUserCommandInteractionCreateEvent
 import io.github.dytroc.libs.feature.Feature
 import io.github.dytroc.libs.kommand.KommandRegistry
 
@@ -15,6 +16,10 @@ object KommandSystem : Feature("kommand") {
         on<GuildChatInputCommandInteractionCreateEvent> {
             val mapper = KommandRegistry.mappers[interaction.invokedCommandName] ?: return@on
             mapper[interaction.names]?.invoke(interaction)
+        }
+
+        on<GuildUserCommandInteractionCreateEvent> {
+            KommandRegistry.userMap[interaction.invokedCommandName]?.invoke(interaction)
         }
     }
 
