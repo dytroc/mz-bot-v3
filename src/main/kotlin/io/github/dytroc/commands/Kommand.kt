@@ -3,6 +3,7 @@ package io.github.dytroc.commands
 import dev.kord.core.Kord
 import dev.kord.core.entity.interaction.ChatInputCommandInteraction
 import dev.kord.core.entity.interaction.Interaction
+import dev.kord.core.entity.interaction.MessageCommandInteraction
 import dev.kord.core.entity.interaction.UserCommandInteraction
 import io.github.dytroc.guildId
 import io.github.dytroc.libs.kommand.ExecutionMapper
@@ -26,6 +27,10 @@ sealed interface UserContextKommand : Kommand<UserCommandInteraction> {
     suspend fun executes(interaction: UserCommandInteraction)
 }
 
+sealed interface MessageContextKommand : Kommand<MessageCommandInteraction> {
+    suspend fun executes(interaction: MessageCommandInteraction)
+}
+
 fun <T : Kommand<*>> getCommands(type: KClass<T>) = type.sealedSubclasses.map { requireNotNull(it.objectInstance) }
 
 suspend fun main() {
@@ -42,6 +47,10 @@ suspend fun main() {
 
         getCommands(UserContextKommand::class).forEach {
             user(it.name) {}
+        }
+
+        getCommands(MessageContextKommand::class).forEach {
+            message(it.name) {}
         }
 
     }.collect {

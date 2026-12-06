@@ -19,4 +19,5 @@ object PointAmounts {
 
 
     const val USER_DISCONNECT = 1000L
+    const val MESSAGE_DELETE = 1000L
 }
