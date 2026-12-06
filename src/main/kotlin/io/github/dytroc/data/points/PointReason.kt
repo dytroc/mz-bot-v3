@@ -45,7 +45,7 @@ sealed interface PointReason {
 
     @Serializable
     @SerialName("tco")
-    data class TargetedConsumption(val type: String, val targetId: ULong) : PointReason {
+    data class TargetedConsumption(val category: String, val targetId: ULong) : PointReason {
         override val display = "목표형 소비"
         override val id = "tco"
     }
