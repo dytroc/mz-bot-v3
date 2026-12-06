@@ -44,6 +44,7 @@ object DeleteCmd : MessageContextKommand {
             addPoints(effectiveId, -PointAmounts.MESSAGE_DELETE, PointReason.TargetedConsumption("메세지 삭제", target.id.value))
         }
 
+        target.delete("포인트 사용")
         interaction.success("페메 메세지를 삭제하는데 성공했습니다!", "메세지 삭제")
 
         interaction.kord.rest.channel.createMessage(SpecialSnowflakes.casinoChannelId) {
