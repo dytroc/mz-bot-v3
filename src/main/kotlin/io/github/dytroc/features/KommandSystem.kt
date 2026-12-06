@@ -6,8 +6,8 @@ import dev.kord.core.entity.interaction.GroupCommand
 import dev.kord.core.entity.interaction.RootCommand
 import dev.kord.core.entity.interaction.SubCommand
 import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
+import dev.kord.core.event.interaction.GuildMessageCommandInteractionCreateEvent
 import dev.kord.core.event.interaction.GuildUserCommandInteractionCreateEvent
-import dev.kord.core.event.interaction.MessageCommandInteractionCreateEvent
 import io.github.dytroc.libs.feature.Feature
 import io.github.dytroc.libs.kommand.KommandRegistry
 
@@ -23,7 +23,7 @@ object KommandSystem : Feature("kommand") {
             KommandRegistry.userMap[interaction.invokedCommandName]?.invoke(interaction)
         }
 
-        on<MessageCommandInteractionCreateEvent> {
+        on<GuildMessageCommandInteractionCreateEvent> {
             KommandRegistry.messageMap[interaction.invokedCommandName]?.invoke(interaction)
         }
     }
