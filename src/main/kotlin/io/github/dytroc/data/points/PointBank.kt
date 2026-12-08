@@ -18,6 +18,7 @@ import org.jetbrains.exposed.v1.r2dbc.selectAll
 import org.jetbrains.exposed.v1.r2dbc.upsert
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 object PointBank {
     val reasonMap by lazy { PointReason::class.sealedSubclasses.mapNotNull {
@@ -87,6 +88,21 @@ object PointBank {
                 TransactionLogs(
                 reasonMap[it[PointTransactions.reason]] ?: PointReason.Unset,
                 it[PointTransactions.amount])
+            }
+
+        return transactions
+    }
+
+    fun getTransactionsAfter(
+        userId: Snowflake, from: Instant, filter: String? = null
+    ): Flow<TransactionLogs> {
+        val conditions = PointTransactions.userId eq userId.value and PointTransactions.timestamp.greaterEq(from)
+        val transactions = PointTransactions.selectAll()
+            .where { if (filter == null) conditions else conditions and (PointTransactions.reason eq filter) }
+            .map {
+                TransactionLogs(
+                    reasonMap[it[PointTransactions.reason]] ?: PointReason.Unset,
+                    it[PointTransactions.amount])
             }
 
         return transactions

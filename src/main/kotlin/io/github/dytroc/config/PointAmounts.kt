@@ -6,6 +6,10 @@ object PointAmounts {
     const val RECOMMENDATION = 300L
 
     val CHAT_TO_EARN = PointRange(15, 30)
+    val VOICE_CHAT_EARN
+        get() = PointRange(25, 75)
+
+    const val VOICE_CHAT_EARN_DAILY_CAP = 1000L
 
     fun dailyCheck(position: Int) = when (position) {
         0 -> 2_500L

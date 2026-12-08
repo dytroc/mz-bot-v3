@@ -10,6 +10,7 @@ import dev.kord.rest.builder.component.ContainerBuilder
 import dev.kord.rest.builder.component.actionRow
 import dev.kord.rest.builder.component.section
 import dev.kord.rest.builder.message.container
+import io.github.dytroc.config.PointAmounts
 import io.github.dytroc.data.AltManager.asMember
 import io.github.dytroc.data.DatabaseHandler.runDb
 import io.github.dytroc.data.points.PointBank
@@ -17,6 +18,7 @@ import io.github.dytroc.data.points.PointBank.getRecentTransactions
 import io.github.dytroc.data.tables.Users
 import io.github.dytroc.utils.Census.getTopRole
 import io.github.dytroc.utils.Mailbox.defaults
+import io.github.dytroc.utils.Timekeeper.startOfDay
 import io.github.dytroc.utils.display.MzColors
 import io.github.dytroc.utils.display.NumberParser.comma
 import io.github.dytroc.utils.display.TimestampType
@@ -48,8 +50,12 @@ suspend fun ChatInputCommandInteraction.showPoints() {
         PointBank.getMyRank(target.id)
     }
 
-    val recentChange = runDb {
+    val (recentChange, remainingUntil) = runDb {
         getRecentTransactions(target.id, 7.days).fold(0L) { acc, current ->
+            acc + current.points
+        } to PointBank.getTransactionsAfter(
+            user.id, startOfDay, "vce"
+        ).fold(0L) { acc, current ->
             acc + current.points
         }
     }
@@ -59,7 +65,7 @@ suspend fun ChatInputCommandInteraction.showPoints() {
 
         section {
             textDisplay("## :money_with_wings: 포인트 자산 :money_with_wings: ")
-            textDisplay("** **")
+            textDisplay("**통화방 획득량:** `${remainingUntil}`/`${PointAmounts.VOICE_CHAT_EARN_DAILY_CAP}` 포인트")
             textDisplay("""
                 **현재 보유량**
                 `${points.comma}` 포인트 (${rank}등)

@@ -3,6 +3,7 @@ package io.github.dytroc.libs
 import dev.kord.core.Kord
 import dev.kord.core.event.Event
 import dev.kord.core.on
+import dev.kord.gateway.Intent
 import dev.kord.gateway.Intents
 import dev.kord.gateway.builder.LoginBuilder
 import io.github.dytroc.libs.feature.EventHandler
@@ -20,7 +21,7 @@ class KordWrapper(val kord: Kord) {
         }
 
         kord.login {
-            intents = intentBuilder.build()
+            intents = intentBuilder.build() + Intent.GuildVoiceStates + Intent.Guilds
             builder()
         }
     }

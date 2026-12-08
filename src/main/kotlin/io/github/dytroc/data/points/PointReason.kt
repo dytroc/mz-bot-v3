@@ -2,6 +2,7 @@ package io.github.dytroc.data.points
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.io.Serial
 
 @Serializable
 sealed interface PointReason {
@@ -48,5 +49,12 @@ sealed interface PointReason {
     data class TargetedConsumption(val category: String, val targetId: ULong) : PointReason {
         override val display = "목표형 소비"
         override val id = "tco"
+    }
+
+    @Serializable
+    @SerialName("vce")
+    data class VoiceChatEarn(val channelId: ULong) : PointReason {
+        override val display = "음성 채널"
+        override val id = "vce"
     }
 }

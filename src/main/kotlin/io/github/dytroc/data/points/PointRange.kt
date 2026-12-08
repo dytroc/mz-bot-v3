@@ -24,4 +24,9 @@ class PointRange(var min: Int, var max: Int) {
         min = (min / value).toInt()
         max = (max / value).toInt()
     }
+
+    operator fun times(value: Double) = PointRange(
+        (min / value).toInt(),
+        (max / value).toInt(),
+    )
 }
