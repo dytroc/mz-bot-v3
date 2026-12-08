@@ -54,7 +54,7 @@ suspend fun ChatInputCommandInteraction.showPoints() {
         getRecentTransactions(target.id, 7.days).fold(0L) { acc, current ->
             acc + current.points
         } to PointBank.getTransactionsAfter(
-            user.id, startOfDay, "vce"
+            target.id, startOfDay, "vce"
         ).fold(0L) { acc, current ->
             acc + current.points
         }
