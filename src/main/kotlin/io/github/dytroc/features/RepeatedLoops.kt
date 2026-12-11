@@ -7,6 +7,7 @@ import dev.kord.core.behavior.channel.VoiceChannelBehavior
 import io.github.dytroc.commands.handleDailyChecks
 import io.github.dytroc.config.Chances.VOICE_MEMBER_CHANCE
 import io.github.dytroc.config.PointAmounts
+import io.github.dytroc.config.SpecialSnowflakes
 import io.github.dytroc.config.Timings
 import io.github.dytroc.data.AltManager.isAlt
 import io.github.dytroc.data.DatabaseHandler.runDb
@@ -40,6 +41,7 @@ object RepeatedLoops : Feature("repeated_loops") {
             points.channels.filter {
                 it.type == ChannelType.GuildVoice
             }.collect { channel ->
+                if (channel.id == SpecialSnowflakes.afkChannelId) return@collect
                 val users = (channel as VoiceChannelBehavior).voiceStates.mapNotNull {
                     it.getMemberOrNull()
                 }.filter {
