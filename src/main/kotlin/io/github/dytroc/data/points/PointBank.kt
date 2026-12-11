@@ -59,25 +59,52 @@ object PointBank {
         }
     }
 
-    fun createRank(): Pair<ExpressionWithColumnTypeAlias<Long>, Query> {
+    fun createRank(
+        startDate: Instant? = null
+    ): Pair<ExpressionWithColumnTypeAlias<Long>, Query> {
+        val pointsSum = PointTransactions.amount.sum()
         val rankExpression = rank()
             .over()
-            .orderBy(Users.points, SortOrder.DESC)
+            .orderBy(pointsSum, SortOrder.DESC)
             .alias("rank")
 
-        val rankTable = Users.select(Users.id, Users.points, rankExpression)
+        val source = if (startDate != null) {
+            Users.join(
+                otherTable = PointTransactions,
+                joinType = JoinType.LEFT,
+                onColumn = Users.id,
+                otherColumn = PointTransactions.userId,
+                additionalConstraint = { PointTransactions.timestamp greaterEq startDate }
+            )
+        } else {
+            Users.join(
+                otherTable = PointTransactions,
+                joinType = JoinType.LEFT,
+                onColumn = Users.id,
+                otherColumn = PointTransactions.userId
+            )
+        }
+
+        val rankTable = source
+            .select(Users.id, pointsSum, rankExpression)
+            .groupBy(Users.id)
+
         return rankExpression to rankTable
     }
 
-    suspend fun getMyRank(userId: Snowflake): Pair<Int, Long> {
-        val (rankExpression, rankTable) = createRank()
+    suspend fun getMyRank(userId: Snowflake, startDate: Instant? = null): Pair<Int, Long> {
+        val (rankExpression, rankTable) = createRank(startDate)
         val table = rankTable.alias("rank_table")
         val row = table.select(table[Users.points], table[rankExpression])
             .where { table[Users.id] eq AltManager.resolve(userId).value }
             .singleOrNull()
 
-        return if (row == null) 1 to 0L
-        else row[table[rankExpression]].toInt() to row[table[Users.points]]
+        return if (row == null) {
+            val rankCount = table.select(table[Users.points]).where {
+                table[Users.points] greater 0
+            }.count()
+            rankCount.toInt() + 1 to 0L
+        } else row[table[rankExpression]].toInt() to row[table[Users.points]]
     }
 
     fun getRecentTransactions(userId: Snowflake, duration: Duration): Flow<TransactionLogs> {

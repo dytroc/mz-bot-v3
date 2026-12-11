@@ -19,6 +19,8 @@ import io.github.dytroc.data.tables.Users
 import io.github.dytroc.utils.Census.getTopRole
 import io.github.dytroc.utils.Mailbox.defaults
 import io.github.dytroc.utils.Timekeeper.startOfDay
+import io.github.dytroc.utils.Timekeeper.startOfMonth
+import io.github.dytroc.utils.Timekeeper.startOfWeek
 import io.github.dytroc.utils.display.MzColors
 import io.github.dytroc.utils.display.NumberParser.comma
 import io.github.dytroc.utils.display.TimestampType
@@ -26,6 +28,30 @@ import kotlinx.coroutines.flow.fold
 import org.jetbrains.exposed.v1.core.SortOrder
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+
+private interface DateFactory {
+    fun startDate(): Instant
+}
+
+private sealed class Filters(val name: String) {
+    object AllTime : Filters("전체")
+    object Monthly : Filters("월간"), DateFactory {
+        override fun startDate() = startOfMonth
+    }
+
+    object Weekly : Filters("주간"), DateFactory {
+        override fun startDate() = startOfWeek
+    }
+
+    object Daily : Filters("일간"), DateFactory {
+        override fun startDate() = startOfDay
+    }
+}
+
+private val filters: Map<String, Filters> = Filters::class.sealedSubclasses.mapNotNull {
+    it.objectInstance
+}.associateBy { it.name }
 
 object PointsCmd : ChatInputKommand {
     override val name = "포인트"
@@ -39,6 +65,9 @@ object PointsCmd : ChatInputKommand {
         }
 
         subcommand("순위", "포인트 순위를 확인합니다") {
+            string("시간", "어떤 기준으로 순위표를 볼지 결정합니다.", false) {
+                filters.forEach { (name, _) -> choice(name, name) }
+            }
             executes(ChatInputCommandInteraction::showLeaderboard)
         }
     }
@@ -103,17 +132,19 @@ suspend fun ChatInputCommandInteraction.showPoints() {
 }
 
 suspend fun ChatInputCommandInteraction.showLeaderboard() {
+    val filter = filters[command.strings["시간"]] ?: Filters.AllTime
+    val date = (filter as? DateFactory)?.startDate()
     respondPublic {
         defaults()
 
         container {
-            textDisplay("## \uD83C\uDFC5 MZ 서버 포인트 순위표 \uD83C\uDFC5")
+            textDisplay("## \uD83C\uDFC5 MZ 서버 포인트 순위표 - ${filter.name} \uD83C\uDFC5")
             separator(SeparatorSpacingSize.Small)
             accentColor = MzColors.PRIMARY
 
             runDb {
                 var flag = false
-                val (rankExpression, rankTable) = PointBank.createRank()
+                val (rankExpression, rankTable) = PointBank.createRank(date)
 
                 rankTable
                     .orderBy(rankExpression, SortOrder.ASC)
@@ -136,7 +167,7 @@ suspend fun ChatInputCommandInteraction.showLeaderboard() {
                     }
 
                 if (!flag) {
-                    val (ranking, point) = PointBank.getMyRank(user.id)
+                    val (ranking, point) = PointBank.getMyRank(user.id, date)
 
                     textDisplay(
                         "-# * **${ranking}위** - ${point.comma} (<@${user.id}>)"
