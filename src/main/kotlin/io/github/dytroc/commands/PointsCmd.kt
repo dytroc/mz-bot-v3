@@ -144,7 +144,7 @@ suspend fun ChatInputCommandInteraction.showLeaderboard() {
 
             runDb {
                 var flag = false
-                val (rankExpression, rankTable) = PointBank.createRank(date)
+                val (rankExpression, pointExpression, rankTable) = PointBank.createRank(date)
 
                 rankTable
                     .orderBy(rankExpression, SortOrder.ASC)
@@ -162,7 +162,7 @@ suspend fun ChatInputCommandInteraction.showLeaderboard() {
                                     3L -> ":third_place:"
                                     else -> ":medal:"
                                 }
-                            } ${index}위** - ${current[Users.points].comma} (<@${userId}>)"
+                            } ${index}위** - ${current[pointExpression].comma} (<@${userId}>)"
                         )
                     }
 
