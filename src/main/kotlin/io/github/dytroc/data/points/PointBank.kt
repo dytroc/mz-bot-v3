@@ -99,18 +99,17 @@ object PointBank {
     }
 
     suspend fun getMyRank(userId: Snowflake, startDate: Instant? = null): Pair<Int, Long> {
-        val (rankExpression, pointExpression, rankTable) = createRank(startDate)
-        val table = rankTable.alias("rank_table")
-        val row = table.select(table[pointExpression], table[rankExpression])
-            .where { table[Users.id] eq AltManager.resolve(userId).value }
+        val (rankExpression, pointExpression, table) = createRank(startDate)
+        val row = table
+            .where { Users.id eq AltManager.resolve(userId).value }
             .singleOrNull()
 
         return if (row == null) {
-            val rankCount = table.select(table[pointExpression]).where {
-                table[pointExpression] greater longLiteral(0L)
+            val rankCount = table.where {
+                pointExpression greater longLiteral(0L)
             }.count()
             rankCount.toInt() + 1 to 0L
-        } else row[table[rankExpression]].toInt() to row[table[pointExpression]]
+        } else row[rankExpression].toInt() to row[pointExpression]
     }
 
     fun getRecentTransactions(userId: Snowflake, duration: Duration): Flow<TransactionLogs> {
